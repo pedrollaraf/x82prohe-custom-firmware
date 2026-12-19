@@ -1,108 +1,113 @@
 # Attack Shark X82 PRO HE — Custom Tri-Mode Recovery Firmware (v10)
 
-Firmware customizado **Tri-Mode v10** para recuperar e utilizar o teclado magnético **Attack Shark X82 PRO HE** (75%, 82 teclas, MCU `AT32F405` + rádio `PAN1080`), portado a partir da plataforma RongYuan (`2949`) com mapeamento completo de hardware para a placa do X82 PRO HE.
+🌐 **English** | [Português (BR)](README.pt-BR.md) | [Español](README.es.md)
 
-> **Aviso / Disclaimer:**
-> - **Somente para o Attack Shark X82 PRO HE (Tri-Mode, MCU `AT32F405`)** — **NÃO** use este firmware no X82 HE (somente cabo), X68 HE ou outras revisões de placa/MCU.
-> - **Projeto independente:** este repositório é um projeto comunitário **sem qualquer vínculo, afiliação ou endosso** da Attack Shark, MonsGeek ou RongYuan.
-> - Use por sua conta e risco. Embora o firmware inclua um combo permanente de entrada em bootloader (`BT + Mac + USB`), gravar firmware em hardware sempre envolve riscos. **NUNCA clique em "Atualizar Firmware / Firmware Update"** dentro do driver da MonsGeek, pois isso gravará o firmware de outro modelo por cima deste.
+Custom **Tri-Mode v10** recovery firmware for the **Attack Shark X82 PRO HE** (75%, 82-key Hall Effect magnetic keyboard, `AT32F405` MCU + `PAN1080` wireless chip), ported from the RongYuan (`2949`) platform with full hardware remapping for the X82 PRO HE PCB.
 
----
-
-## O que funciona na v10
-
-- **82/82 teclas** no layout ANSI US exato (incluindo `Ins`, coluna 0 e coluna 5 corrigidas no ADC1).
-- **Tri-Mode completo:**
-  - **USB** (até 8000 Hz)
-  - **2.4 GHz** (compatível com o dongle original do Attack Shark X82 PRO HE — até 8000 Hz)
-  - **Bluetooth** (`Fn + E` = BT1, `Fn + R` = BT2, `Fn + T` = BT3; segure 3s para parear)
-- **Chaves físicas nativas:**
-  - Chave de 3 posições **BT / USB / 2.4G** (`PA11` / `PA12`)
-  - Chave **Win / Mac** (`PC10`)
-- **86 LEDs RGB** (teclas + barra/indicadores alinhados + indicador inteligente de modo OS).
-- **Correção da v10:** removido o filtro de variação do canal ADC `PA0` no modo sem fio (que no X82 PRO HE compartilha coluna com a tecla `C` e derrubava combinações como `Command + C` / `Win + Alt+Tab` em BT e 2.4G).
-- **Resgate permanente de bootloader:** se algo der errado no futuro, coloque as chaves em **BT + Mac** simultaneamente e conecte o cabo USB para forçar entrada imediata em modo bootloader (`3151:502A`).
+> **Warning / Disclaimer:**
+> - **For Attack Shark X82 PRO HE (Tri-Mode, `AT32F405` MCU) ONLY** — do **NOT** flash this on the wired-only X82 HE, X68 HE, or other PCB/MCU revisions.
+> - **Independent community project:** this repository has **no affiliation, endorsement, or official link** with Attack Shark, MonsGeek, or RongYuan.
+> - Use at your own risk. While this firmware includes a permanent bootloader rescue combo (`BT + Mac + USB`), flashing hardware firmware always carries risk. **NEVER click "Update Firmware / Firmware Update"** inside the MonsGeek driver, or it will overwrite this firmware with another keyboard's firmware.
 
 ---
 
-## Estrutura do pacote
+## Features (v10)
+
+- **82/82 keys** in exact ANSI US layout (including `Ins`, with ADC1 column 0 & column 5 fixes).
+- **Full Tri-Mode connectivity:**
+  - **USB wired** (up to 8000 Hz)
+  - **2.4 GHz wireless** (compatible with the original Attack Shark X82 PRO HE dongle — up to 8000 Hz)
+  - **Bluetooth** (`Fn + E` = BT1, `Fn + R` = BT2, `Fn + T` = BT3; hold 3s to pair)
+- **Native physical switches:**
+  - 3-way **BT / USB / 2.4G** switch (`PA11` / `PA12`)
+  - **Win / Mac** switch (`PC10`)
+- **86 RGB LEDs** (per-key + aligned indicators + smart OS-mode indicator LED).
+- **v10 wireless fix:** removed the `PA0` ADC delta keypress-drop filter in wireless mode (on the X82 PRO HE, `PA0` shares column 4 with the `C` key, causing combos like `Command + C` / `Win + Alt+Tab` to drop in BT and 2.4G).
+- **Permanent bootloader rescue combo:** if anything ever goes wrong, set both switches to **BT + Mac** simultaneously and plug in the USB cable to force bootloader mode (`3151:502A`).
+
+---
+
+## Repository Structure
 
 ```text
-attackshark-x82-pro-he-v10/
-├── README.md
+x82prohe-custom-firmware/
+├── README.md                      # English documentation
+├── README.pt-BR.md                # Portuguese (BR) documentation
+├── README.es.md                   # Spanish documentation
+├── LICENSE                        # MIT License (installers & docs)
 ├── firmware/
-│   └── fw_2949_x82_v10.bin        # Firmware Tri-Mode v10 (156.320 bytes)
+│   └── fw_2949_x82_v10.bin        # Tri-Mode v10 firmware (156,320 bytes)
 └── installers/
     ├── macos/
-    │   └── flash_macos.py         # Instalador nativo macOS (Python 3 + IOKit, zero dependências)
+    │   └── flash_macos.py         # Native macOS flasher (Python 3 + IOKit, zero dependencies)
     └── windows/
-        └── flash_windows.ps1      # Instalador nativo Windows (PowerShell + Win32 HID, zero dependências)
+        └── flash_windows.ps1      # Native Windows flasher (PowerShell + Win32 HID, zero dependencies)
 ```
 
-### Integridade do binário
+### Binary Integrity
 
-- **Arquivo:** `firmware/fw_2949_x82_v10.bin`
-- **Tamanho:** `156.320` bytes
+- **File:** `firmware/fw_2949_x82_v10.bin`
+- **Size:** `156,320` bytes
 - **SHA-256:** `bc23dcd0f66f41b59c2f76c4408506cf7f20ca62e0b75649cac8ec73578cdffd`
 
 ---
 
-## Como instalar
+## Installation
 
-Antes de começar:
-1. Feche qualquer driver/software de teclado aberto (Attack Shark, MonsGeek, Akko, etc.).
-2. Coloque a chave do teclado em **USB** (ou conecte já em modo bootloader `3151:502A` se estiver brickado) e conecte o cabo USB diretamente no computador.
+Before starting:
+1. Close any running keyboard software/drivers (Attack Shark, MonsGeek, Akko, etc.).
+2. Set the keyboard switch to **USB** (or connect it already in bootloader mode `3151:502A` if bricked) and plug the USB cable directly into your computer.
 
 ### macOS (Apple Silicon & Intel)
 
-**Primeira instalação** (vindo de firmware original, brickado ou outro firmware — reseta a EEPROM para o mapa de 82 teclas):
+**First-time install** (coming from stock, bricked, or another firmware — resets EEPROM to the clean 82-key layout):
 ```bash
 python3 installers/macos/flash_macos.py --reset
 ```
 
-**Atualização** (se já está usando a `v9` e quer manter calibração e configurações):
+**Update** (if already running `v9` and you want to keep your calibration and settings):
 ```bash
 python3 installers/macos/flash_macos.py
 ```
 
 ### Windows 10 / 11
 
-Abra o **PowerShell** na pasta do projeto:
+Open **PowerShell** inside the repository folder:
 
-**Primeira instalação** (vindo de firmware original ou brickado):
+**First-time install** (coming from stock or bricked firmware):
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\installers\windows\flash_windows.ps1 -Reset
 ```
 
-**Atualização** (mantendo calibração e configurações da `v9`):
+**Update** (preserving `v9` calibration and settings):
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\installers\windows\flash_windows.ps1
 ```
 
 ---
 
-## Pós-instalação (Calibração & Configuração)
+## Post-Install (Calibration & Configuration)
 
-> **Nota:** Por enquanto — enquanto um configurador dedicado ainda está nos planos — toda a calibração magnética, remapeamento de teclas, macros, RGB e tempo de suspensão podem ser configurados pelo **driver web da MonsGeek** (funciona no macOS Apple Silicon/Intel e no Windows, sem precisar instalar nada).
+> **Note:** For now — while a dedicated configurator is still planned — all magnetic switch calibration, key remapping, macros, RGB lighting, and wireless sleep timers can be configured using the **MonsGeek web driver** (works on macOS Apple Silicon/Intel and Windows with no installation required).
 
-Na **primeira instalação**, calibre os switches magnéticos para garantir atuação precisa:
+On **first-time installation**, calibrate the magnetic switches for accurate actuation:
 
-1. Com o teclado conectado via **USB**, abra o driver web da MonsGeek no Chrome/Edge: `https://web.monsgeek.com` (ou `https://app.monsgeek.com`) — o teclado será reconhecido como *M1 V5 TMR*.
-2. Vá na aba de **Calibração Magnética**, clique em **Iniciar Calibração**, pressione **todas as 82 teclas até o fundo** uma por uma e clique em **Concluir**.
-3. Ajuste recomendado de atuação inicial: **Press `2.00 mm`**, **Release `1.50 mm`**, Rapid Trigger e FalseTouch desativados (depois personalize como preferir).
-4. **NUNCA clique em "Atualizar Firmware"** dentro do painel da MonsGeek!
-
----
-
-## Atalhos úteis
-
-- **Parear Bluetooth:** vire a chave para **BT** e segure `Fn + E` (BT1), `Fn + R` (BT2) ou `Fn + T` (BT3) por ~3 segundos até o LED piscar rápido.
-- **Reconectar 2.4 GHz (após tirar/colocar o dongle):** toque rápido em `Fn + Y` (ou alterne a chave de modo).
-- **Forçar Bootloader (resgate):** desligue o cabo USB → coloque as chaves em **BT** e **Mac** ao mesmo tempo → conecte o cabo USB.
+1. With the keyboard connected via **USB**, open the MonsGeek web driver in Chrome/Edge: `https://web.monsgeek.com` (or `https://app.monsgeek.com`) — it will be detected as *M1 V5 TMR*.
+2. Go to **Magnetic Calibration**, click **Start Calibration**, press **all 82 keys all the way down** one by one, and click **Finish**.
+3. Recommended initial actuation settings: **Press `2.00 mm`**, **Release `1.50 mm`**, Rapid Trigger and FalseTouch OFF (customize afterwards to your preference).
+4. **NEVER click "Update Firmware"** inside the MonsGeek web driver!
 
 ---
 
-## Licença e Isenção de Afiliação
+## Useful Shortcuts
 
-- Os scripts instaladores (`installers/`) e a documentação deste repositório são distribuídos sob a **Licença MIT** (veja [LICENSE](LICENSE)).
-- Este é um projeto comunitário **100% independente**, sem qualquer afiliação, patrocínio ou vínculo oficial com **Attack Shark**, **MonsGeek** ou **RongYuan**. Todas as marcas registradas e nomes de produtos pertencem aos seus respectivos proprietários.
+- **Pair Bluetooth:** flip the switch to **BT** and hold `Fn + E` (BT1), `Fn + R` (BT2), or `Fn + T` (BT3) for ~3 seconds until the LED blinks rapidly.
+- **Reconnect 2.4 GHz (after replugging the dongle):** short press `Fn + Y` (or toggle the mode switch).
+- **Force Bootloader (rescue):** unplug USB → set both switches to **BT** and **Mac** at the same time → plug in the USB cable.
+
+---
+
+## License & Disclaimer
+
+- The installer scripts (`installers/`) and documentation in this repository are licensed under the **MIT License** (see [LICENSE](LICENSE)).
+- This is a **100% independent** community project with no affiliation, sponsorship, or official relationship with **Attack Shark**, **MonsGeek**, or **RongYuan**. All trademarks and product names belong to their respective owners.
