@@ -10,6 +10,9 @@ Desktop.ini
 __pycache__/
 *.py[cod]
 
+# Local notes / AI handoff context (never commit)
+LOCAL_CONTEXT.md
+
 # Editors
 .vscode/
 .idea/
